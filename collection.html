@@ -39,10 +39,10 @@
                 <a href="explorer.html" class="button" id="add-games-link">Add games</a>
             </section>
 
-            <p id="empty-message" hidden>No games yet. Find some in the Explorer and add them to this collection.</p>
-            <section id="game-list" class="auto-grid"></section>
+            <p id="empty-message"></p>
+            <section id="game-list" class="auto-grid game-list"></section>
 
-            <dialog id="session-dialog" class="dialog">
+            <section id="session-panel" class="session-panel is-hidden">
                 <form id="session-form" class="dialog-form">
                     <h2 id="session-form-title">Log session</h2>
                     <p id="session-game-name"></p>
@@ -61,7 +61,8 @@
                         <button type="submit" class="button">Save</button>
                     </div>
                 </form>
-            </dialog>
+            </section>
+
         </main>
         
         <footer>

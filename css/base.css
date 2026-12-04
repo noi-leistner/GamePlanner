@@ -22,6 +22,7 @@
     --font-size-6: 2.5rem;
     --font-size-8: 4rem;
     --font-size-12: 6rem;
+    --min-column: 16rem;
 }
 
 main {
@@ -65,7 +66,7 @@ textarea {
 
 .auto-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min-column, 16rem)), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min-column)), 1fr));
     gap: var(--space-6);
 }
 
@@ -87,4 +88,15 @@ textarea {
     justify-content: flex-end;
     gap: var(--space-2);
     margin-top: var(--space-4);
+}
+
+.is-hidden {
+    display: none;
+}
+
+.form-panel {
+    margin-bottom: var(--space-8);
+    padding: var(--space-4);
+    border: 1px solid var(--secondary-color);
+    border-radius: var(--radius);
 }

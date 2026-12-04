@@ -33,11 +33,9 @@
                 <button id="open-form" class="button button-secondary">Add Collection</button>
             </div>
 
-            <ul id="collection-list"></ul>
-
-            <dialog class="dialog">
-                <form class="dialog-form">
-                    <h2>New collection</h2>
+            <section id="collection-panel" class="form-panel is-hidden">
+                <form id="collection-form" class="dialog-form">
+                    <h2 id="collection-form-title">New collection</h2>
 
                     <label for="collection-name">Name</label>
                     <input type="text" id="collection-name" required>
@@ -60,7 +58,10 @@
                         <button type="submit" class="button">Save</button>
                     </div>
                 </form>
-            </dialog>
+            </section>
+
+            <p id="empty-message"></p>
+            <ul id="collection-list" class="collection-list">
         </main>
         
         <footer>
