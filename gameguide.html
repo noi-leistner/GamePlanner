@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>GameGuide</title>
+        <link rel="stylesheet" href="css/base.css">
+        <link rel="stylesheet" href="css/layout.css">
+        <link rel="stylesheet" href="css/gameguide.css">
+
+        <script src="js/nav.js" defer></script>
+        <script src="js/config.js" defer></script>
+        <script src="js/gameguide.js" defer></script>
+    </head>
+    
+    <body>
+        <header>
+            <nav>
+                <a href="index.html" class="logo">GamePlanner+</a>
+                <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">☰</button>
+                <ul id="nav-links">
+                    <li><a href="library.html">Library</a></li>
+                    <li><a href="explorer.html">Explorer</a></li>
+                    <li><a href="gameguide.html">GameGuide</a></li>
+                    <li><a href="about.html">About</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            <h1>GameGuide</h1>
+            <p>Tell me what genres you like or how much time you have, and I'll suggest what to play next.</p>
+
+            <section class="chat">
+                <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+                <form id="chat-form" class="chat-form">
+                    <input type="text" id="chat-input" placeholder="I have 2 hours and like puzzle games..." aria-label="Your message" required>
+                    <button type="submit" class="button">Send</button>
+                </form>
+            </section>
+        </main>
+        
+        <footer>
+            <p>If you have any issues, please contact the developer at developer@gmail.com</p>
+        </footer>
+    </body>
+</html>
