@@ -1,0 +1,109 @@
+/* Intro */
+.about-intro {
+    max-width: 50rem;
+    margin: var(--space-12) auto var(--space-8);
+    text-align: center;
+}
+
+.about-intro h1 {
+    font-size: var(--font-size-6);
+}
+
+/* Mission and Vision */
+.mission {
+    margin: var(--space-8) 0;
+}
+
+.mission-grid {
+    --min-column: 18rem;
+}
+
+.mission-card {
+    background-color: var(--secondary-color);
+    color: var(--light-color);
+    padding: var(--space-4);
+    border-radius: var(--radius);
+}
+
+.mission-card h3 {
+    margin-top: 0;
+}
+
+/* Team */
+.team {
+    margin: var(--space-12) 0;
+    text-align: center;
+}
+
+.team-list {
+    --min-column: 14rem;
+    list-style: none;
+    padding: 0;
+}
+
+.team-card {
+    background-color: var(--primary-color);
+    color: var(--light-color);
+    padding: var(--space-6) var(--space-4);
+    border-radius: var(--radius);
+}
+
+.team-avatar {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 5rem;
+    height: 5rem;
+    border-radius: 50%;
+    background-color: var(--secondary-color);
+    font-size: var(--font-size-4);
+    font-weight: bold;
+}
+
+.team-card h3 {
+    margin-bottom: var(--space-1);
+}
+
+.team-role {
+    margin: 0;
+    font-size: var(--font-size-small);
+    font-weight: bold;
+}
+
+/* Contact */
+.contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin: var(--space-12) 0;
+    padding: var(--space-12) var(--space-8);
+    background-color: var(--primary-color);
+    color: var(--light-color);
+    border-radius: var(--radius);
+}
+
+.contact-text {
+    flex: 1 1 15rem;
+}
+
+.contact-form {
+    flex: 2 1 20rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.contact-form .button {
+    align-self: flex-start;
+    margin-top: var(--space-4);
+}
+
+#contact-status {
+    margin: 0;
+}
+
+@media (max-width: 700px) {
+    .contact {
+        padding: var(--space-8) var(--space-4);
+    }
+}
