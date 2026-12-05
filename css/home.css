@@ -6,12 +6,11 @@ main.landing {
 .image-card {
     position: relative;
     margin: 0;
-    overflow: hidden;
 }
 
 .image-card img {
     display: block;
-    width: 100%;
+    inline-size: 100%;
     height: 600px;
     object-fit: cover;
 }
@@ -24,26 +23,43 @@ main.landing {
     padding: var(--space-4);
 
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
     align-items: flex-end;
 
     color: var(--light-color);
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
-    font-family: var(--font-family);
+    background: linear-gradient(transparent, var(--dark-color));
 }
 
 .image-overlay-title {
-    font-size: var(--font-size-12);
+    font-size: clamp(2.5rem, 1rem + 8vw, var(--font-size-12));
     font-weight: bold;
-    max-width: 8ch;
-    margin: var(--space-6) var(--space-12);
+    margin-block: clamp(var(--space-2), 2vw, var(--space-6));
+    margin-inline: clamp(var(--space-4), 5vw, var(--space-12));
 }
 
 .image-overlay-subtitle {
-    font-size: var(--font-size-6);
-    max-width: 16ch;
+    font-size: clamp(1.25rem, 1rem + 2vw, var(--font-size-6));
     text-align: right;
-    margin: var(--space-6) var(--space-12);
+    margin-block: clamp(var(--space-2), 2vw, var(--space-6));
+    margin-inline: clamp(var(--space-4), 5vw, var(--space-12));
+    margin-inline-start: auto;
+}
+
+@media (width >= 1150px) {
+    .image-overlay {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-end;
+    }
+
+    .image-overlay-title,
+    .image-overlay-subtitle {
+        margin: var(--space-6) var(--space-12);
+    }
+
+    .image-overlay-subtitle {
+        text-align: right;
+    }
 }
 
 /* Feature Description */
@@ -73,14 +89,13 @@ main.landing {
 /* Call to Action */
 .call-to-action {
     display: flex;
-    gap: var(--space-big);
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8);
     background-color: var(--primary-color);
     padding: var(--space-12);
     margin: var(--space-4) 0;
-    margin-inline: auto;
     color: var(--light-color);
-    text-align: center;
 }
 
 .cta-text {
@@ -96,11 +111,11 @@ main.landing {
     padding: var(--space-4) var(--space-8);
 }
 
-@media (max-width: 700px) {
+@media (width >= 44rem) {
     .call-to-action {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--space-8);
+        flex-direction: row;
+        align-items: center;
+        gap: var(--space-big);
     }
 }
 
@@ -149,11 +164,11 @@ main.landing {
 
 .testimonial-list {
     flex: 1;
-    min-width: 0;
+    min-inline-size: 0
 }
 
 .testimonials {
-    margin: 0 var(--space-8);
+    margin: 0 var(--space-4);
     text-align: center;
 }
 
@@ -168,44 +183,48 @@ main.landing {
 
 .testimonial.active {
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.testimonial img {
+    inline-size: 6rem;
+    block-size: 6rem;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.testimonial-text p {
+    margin: var(--space-2) 0 0;
 }
 
 .carousel-btn {
     flex-shrink: 0;
-    width: 3rem;
-    height: 3rem;
+    inline-size: 3rem;
+    block-size: 3rem;
     border: none;
     border-radius: 50%;
     background-color: var(--secondary-color);
     color: var(--light-color);
-    font-size: 1.5rem;
+    font-size: var(--font-size-3);
     cursor: pointer;
 }
 
-.testimonial img {
-    width: 10rem;
-    height: 10rem;
-    flex-shrink: 0;
-    object-fit: cover;
-    border-radius: 50%;
-    margin-right: var(--space-4);
-}
-
-@media (max-width: 700px) {
+@media (width >= 44rem) {
     .testimonials {
-        margin: 0 var(--space-4);
+        margin: 0 var(--space-8);
     }
 
     .testimonial.active {
-        flex-direction: column;
-        text-align: center;
+        flex-direction: row;
+        text-align: start;
     }
 
     .testimonial img {
-        width: 6rem;
-        height: 6rem;
-        margin: 0 0 var(--space-4);
-        align-self: center;
+        inline-size: 10rem;
+        block-size: 10rem;
     }
 }
 

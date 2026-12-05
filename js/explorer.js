@@ -1,112 +1,232 @@
+const RAWG_URL = 'https://api.rawg.io/api';
+
 const grid = document.querySelector('#game-grid');
 const searchForm = document.querySelector('#search-form');
 const searchInput = document.querySelector('#search-input');
 const genreFilter = document.querySelector('#genre-filter');
 const platformFilter = document.querySelector('#platform-filter');
-const loadMoreBtn = document.querySelector('#load-more');
-let currentPage = 1;
+const loadMoreButton = document.querySelector('#load-more');
 
-async function fetchFromRawg(endpoint, params = {}) {
-    const query = new URLSearchParams({ key: RAWG_KEY, ...params });
-    const response = await fetch(`https://api.rawg.io/api/${endpoint}?${query}`);
+const addPanel = document.querySelector('#add-panel');
+const addForm = document.querySelector('#add-form');
+const addGameName = document.querySelector('#add-game-name');
+const addCollectionSelect = document.querySelector('#add-collection');
+const addMessage = document.querySelector('#add-message');
+const cancelAddButton = document.querySelector('#cancel-add');
+
+let currentPage = 1;    //pages for loading (like in prpr2)
+let selectedGame = null;
+
+async function fetchFromRawg(url) {
+    const response = await fetch(url);
+
+    //manually check for errors like 401 or 404
     if (!response.ok) {
-        throw new Error(`Request failed: ${response.status}`);
+        throw new Error(`HTTP ${response.status}`);
     }
-    return response.json();
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.results)) {
+        throw new Error('Invalid data from RAWG');
+    }
+
+    return data;
+}
+
+function addOption(select, text, value) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = text;
+    select.append(option);
 }
 
 async function loadFilters() {
     try {
-        const genres = await fetchFromRawg('genres');
-        genres.results.forEach(genre => {
-            genreFilter.add(new Option(genre.name, genre.slug));
-        });
+        const genres = await fetchFromRawg(`${RAWG_URL}/genres?key=${RAWG_KEY}`);
+        for (const genre of genres.results) {
+            addOption(genreFilter, genre.name, genre.slug);
+        }
 
-        const platforms = await fetchFromRawg('platforms', { page_size: 50 });
-        platforms.results.forEach(platform => {
-            platformFilter.add(new Option(platform.name, platform.id));
-        });
+        const platforms = await fetchFromRawg(`${RAWG_URL}/platforms?key=${RAWG_KEY}&page_size=50`);
+        for (const platform of platforms.results) {
+            addOption(platformFilter, platform.name, platform.id);
+        }
     } catch (error) {
         console.error(error);
     }
 }
 
-async function loadGames(append = false) {
-    currentPage = append ? currentPage + 1 : 1;
+function buildGamesUrl() {
+    let url = `${RAWG_URL}/games?key=${RAWG_KEY}&page_size=20&page=${currentPage}`;
 
-    const params = { page_size: 20, page: currentPage };
-    if (searchInput.value.trim()) params.search = searchInput.value.trim();
-    if (genreFilter.value) params.genres = genreFilter.value;
-    if (platformFilter.value) params.platforms = platformFilter.value;
+    if (searchInput.value !== '') {
+        url = url + `&search=${searchInput.value}`;
+    }
+    if (genreFilter.value !== '') {
+        url = url + `&genres=${genreFilter.value}`;
+    }
+    if (platformFilter.value !== '') {
+        url = url + `&platforms=${platformFilter.value}`;
+    }
 
+    return url;
+}
+
+function genresText(game) {
+    let text = '';
+    for (const genre of game.genres) {
+        if (text === '') {
+            text = genre.name;
+        } else {
+            text = text + ', ' + genre.name;
+        }
+    }
+    return text;
+}
+
+function createGameCard(game) {
+    const card = document.createElement('article');
+    card.className = 'game-card';
+
+    const img = document.createElement('img');
+    if (game.background_image) {
+        img.src = game.background_image;
+    }
+    img.alt = `Cover of ${game.name}`;
+
+    const title = document.createElement('h2');
+    title.textContent = game.name;
+
+    const genres = document.createElement('p');
+    genres.className = 'game-genres';
+    genres.textContent = genresText(game);
+
+    const rating = document.createElement('p');
+    rating.className = 'game-rating';
+    rating.textContent = `★ ${game.rating} / 5`;
+
+    const addButton = document.createElement('button');
+    addButton.className = 'button button-secondary';
+    addButton.textContent = 'Add to collection';
+    addButton.addEventListener('click', () => {
+        openAddPanel(game);
+    });
+
+    card.append(img, title, genres, rating, addButton);
+    return card;
+}
+
+async function loadGames(append) {
     if (append) {
-        loadMoreBtn.textContent = 'Loading...';
-        loadMoreBtn.disabled = true;
+        currentPage = currentPage + 1;
+        loadMoreButton.textContent = 'Loading...';
+        loadMoreButton.disabled = true;
     } else {
+        currentPage = 1;
         grid.textContent = 'Loading games...';
-        loadMoreBtn.hidden = true;
+        loadMoreButton.classList.toggle('is-hidden', true);
     }
 
     try {
-        const data = await fetchFromRawg('games', params);
+        const data = await fetchFromRawg(buildGamesUrl());
 
-        if (!append && data.results.length === 0) {
-            grid.textContent = 'No games found. Try a different search.';
-            return;
+        //remove loading message for new search
+        if (append === false) {
+            grid.textContent = '';
+            if (data.results.length === 0) {
+                grid.textContent = 'No games found. Try a different search.';
+            }
         }
 
-        renderGames(data.results, append);
-        loadMoreBtn.hidden = !data.next;
+        for (const game of data.results) {
+            grid.append(createGameCard(game));
+        }
+
+        //only show 'more games' btn when more games exist
+        if (data.next) {
+            loadMoreButton.classList.toggle('is-hidden', false);
+        } else {
+            loadMoreButton.classList.toggle('is-hidden', true);
+        }
     } catch (error) {
         console.error(error);
-        if (!append) {
+        if (append === false) {
             grid.textContent = 'Could not load games. Please try again later.';
+        } else {
+            //if loading games didnt work return to previous state
+            currentPage = currentPage - 1;
         }
     } finally {
-        loadMoreBtn.textContent = 'Load more';
-        loadMoreBtn.disabled = false;
+        //runs whether the request worked or failed.
+        loadMoreButton.textContent = 'Load more';
+        loadMoreButton.disabled = false;
     }
 }
 
-function renderGames(games, append = false) {
-    if (!append) {
-        grid.innerHTML = '';
+function openAddPanel(game) {
+    selectedGame = game;
+    addGameName.textContent = game.name;
+    addCollectionSelect.textContent = '';
+
+    const collections = getCollections();
+
+    if (collections.length === 0) {
+        addMessage.textContent = 'You have no collections yet. Create one in your Library first.';
+    } else {
+        addMessage.textContent = '';
+        for (const collection of collections) {
+            addOption(addCollectionSelect, collection.name, collection.id);
+        }
     }
-    
-    games.forEach(game => {
-        const card = document.createElement('article');
-        card.classList.add('game-card');
-        
-        const img = document.createElement('img');
-        img.src = game.background_image || 'assets/img/no-cover.jpg';
-        img.alt = `Cover of ${game.name}`;
-        
-        const title = document.createElement('h2');
-        title.textContent = game.name;
-        
-        const genres = document.createElement('p');
-        genres.classList.add('game-genres');
-        genres.textContent = game.genres.map(genre => genre.name).join(', ');
-        
-        const rating = document.createElement('p');
-        rating.classList.add('game-rating');
-        rating.textContent = `★ ${game.rating} / 5`;
-        
-        const addBtn = document.createElement('button');
-        addBtn.classList.add('button');
-        addBtn.textContent = 'Add to collection';
-        
-        card.append(img, title, genres, rating, addBtn);
-        grid.appendChild(card);
-    });
+
+    addPanel.classList.toggle('is-hidden', false);
 }
 
-searchForm.addEventListener('submit', (event) => {
+function closeAddPanel() {
+    selectedGame = null;
+    addPanel.classList.toggle('is-hidden', true);
+}
+
+function handleAddSubmit(event) {
     event.preventDefault();
-    loadGames();
-});
 
-loadMoreBtn.addEventListener('click', () => loadGames(true));
+    const collections = getCollections();
+
+    const collectionId = Number(addCollectionSelect.value); //make sure id is int
+    const collection = collections.find(c => c.id === collectionId);
+
+    if (collection.games.some(g => g.id === selectedGame.id)) {
+        addMessage.textContent = 'This game is already in that collection.';
+        return;
+    }
+
+    collection.games.push({
+        id: selectedGame.id,
+        name: selectedGame.name,
+        cover: selectedGame.background_image,
+        genres: selectedGame.genres.map(genre => genre.name),
+        rating: selectedGame.rating,
+        sessions: []
+    });
+
+    saveCollections(collections);
+    closeAddPanel();
+}
+
+function handleSearch(event) {
+    event.preventDefault();
+    loadGames(false);
+}
+
+function handleLoadMore() {
+    loadGames(true);
+}
+
+searchForm.addEventListener('submit', handleSearch);
+loadMoreButton.addEventListener('click', handleLoadMore);
+addForm.addEventListener('submit', handleAddSubmit);
+cancelAddButton.addEventListener('click', closeAddPanel);
 
 loadFilters();
-loadGames();
+loadGames(false);

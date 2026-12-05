@@ -1,88 +1,166 @@
 const list = document.querySelector('#collection-list');
-const dialog = document.querySelector('#collection-dialog');
+const emptyMessage = document.querySelector('#empty-message');
+const openFormButton = document.querySelector('#open-form');
+
+const formPanel = document.querySelector('#collection-panel');
 const form = document.querySelector('#collection-form');
-const formTitle = form.querySelector('h2');
+const formTitle = document.querySelector('#collection-form-title');
 const nameInput = document.querySelector('#collection-name');
 const typeInput = document.querySelector('#collection-type');
 const descriptionInput = document.querySelector('#collection-description');
+const cancelButton = document.querySelector('#cancel-form');
 
 let collections = getCollections();
-let editingId = null; // null = creating, a number = editing that collection
+let editingId = null; //id of colelction being edited, otherwise null
+
+function nextCollectionId() {
+    let biggest = 0;
+    for (const collection of collections) {
+        if (collection.id > biggest) {
+            biggest = collection.id;
+        }
+    }
+    return biggest + 1;
+}
+
+function createCovers(collection) {
+    const covers = document.createElement('div');
+    covers.className = 'collection-covers';
+
+    let count = 0;
+    for (const game of collection.games) {
+        if (count < 3) {
+            const img = document.createElement('img');
+            if (game.cover) {
+                img.src = game.cover;
+            } else {
+                img.src = 'assets/img/no-cover.jpg';
+            }
+            img.alt = game.name;
+            covers.append(img);
+            count = count + 1;
+        }
+    }
+
+    return covers;
+}
+
+function createCollectionCard(collection) {
+    const item = document.createElement('li');
+    item.className = 'collection-card';
+
+    const title = document.createElement('h2');
+
+    //make link to collection page
+    const link = document.createElement('a');
+    link.href = 'collection.html';
+    link.textContent = collection.name;
+    link.addEventListener('click', () => {
+        localStorage.setItem('selectedCollectionId', collection.id);
+    });
+    title.append(link);
+
+    let typeText = collection.type;
+    if (!typeText) {
+        typeText = 'Custom';
+    }
+    const type = document.createElement('span');
+    type.className = 'collection-type';
+    type.textContent = `Type: ${typeText}`;
+
+    const description = document.createElement('p');
+    if (collection.description) {
+        description.textContent = collection.description;
+    } else {
+        description.textContent = 'No description';
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+
+    const editButton = document.createElement('button');
+    editButton.className = 'button button-secondary';
+    editButton.textContent = 'Edit';
+    editButton.addEventListener('click', () => {
+        openForm(collection);
+    });
+
+    const deleteButton = document.createElement('button');
+    deleteButton.className = 'button button-secondary';
+    deleteButton.textContent = 'Delete';
+    deleteButton.addEventListener('click', () => {
+        deleteCollection(collection.id);
+    });
+
+    actions.append(editButton, deleteButton);
+
+    if (collection.games.length > 0) {
+        item.append(createCovers(collection));
+    }
+    item.append(title, type, description, actions);
+    return item;
+}
 
 function renderCollections() {
-    list.innerHTML = '';
+    list.textContent = '';
 
-    collections.forEach(collection => {
-        const item = document.createElement('li');
-        item.classList.add('collection-card');
+    if (collections.length === 0) {
+        emptyMessage.textContent = 'No collections yet. Press "Add Collection" to create your first one.';
+    } else {
+        emptyMessage.textContent = '';
+    }
 
-        const title = document.createElement('h2');
-        title.textContent = collection.name;
-        
-        const type = document.createElement('span');
-        type.classList.add('collection-type');
-        type.textContent = `Type: ${collection.type || 'Custom'}`;
-
-        const description = document.createElement('p');
-        description.textContent = collection.description || 'No description';
-
-        const actions = document.createElement('div');
-        actions.classList.add('card-actions');
-
-        const editBtn = document.createElement('button');
-        editBtn.textContent = 'Edit';
-        editBtn.addEventListener('click', () => openEditForm(collection));
-        editBtn.classList.add('button', 'button-secondary');
-        
-        const deleteBtn = document.createElement('button');
-        deleteBtn.textContent = 'Delete';
-        deleteBtn.addEventListener('click', () => deleteCollection(collection.id));
-        deleteBtn.classList.add('button', 'button-secondary');
-
-        actions.append(editBtn, deleteBtn);
-        item.append(title, type, description, actions);
-        list.appendChild(item);
-    });
+    for (const collection of collections) {
+        list.append(createCollectionCard(collection));
+    }
 }
 
 function deleteCollection(id) {
-    if (!confirm('Delete this collection? This cannot be undone.')) {
-        return;
-    }
-    collections = collections.filter(collection => collection.id !== id);
+    collections = collections.filter(c => c.id !== id);
     saveCollections(collections);
     renderCollections();
 }
 
-function openEditForm(collection) {
-    editingId = collection.id;
-    formTitle.textContent = 'Edit collection';
-    nameInput.value = collection.name;
-    typeInput.value = collection.type || 'Custom';
-    descriptionInput.value = collection.description || '';
-    dialog.showModal();
+function openForm(collection) {
+    if (collection === null) {
+        editingId = null;
+        formTitle.textContent = 'New collection';
+        nameInput.value = '';
+        typeInput.value = 'Currently Playing';
+        descriptionInput.value = '';
+    } else {
+        editingId = collection.id;
+        formTitle.textContent = 'Edit collection';
+        nameInput.value = collection.name;
+        if (collection.type) {
+            typeInput.value = collection.type;
+        } else {
+            typeInput.value = 'Custom';
+        }
+        if (collection.description) {
+            descriptionInput.value = collection.description;
+        } else {
+            descriptionInput.value = '';
+        }
+    }
+
+    formPanel.classList.toggle('is-hidden', false);
 }
 
 function closeForm() {
-    form.reset();
+    nameInput.value = '';
+    descriptionInput.value = '';
     editingId = null;
-    dialog.close();
+    formPanel.classList.toggle('is-hidden', true);
 }
 
-document.querySelector('#open-form').addEventListener('click', () => {
-    editingId = null;
-    formTitle.textContent = 'New collection';
-    dialog.showModal();
-});
-
-document.querySelector('#cancel-form').addEventListener('click', closeForm);
-
-form.addEventListener('submit', (event) => {
+function handleSubmit(event) {
+    //stop form from reloading the page.
     event.preventDefault();
 
     if (editingId === null) {
         collections.push({
-            id: Date.now(),
+            id: nextCollectionId(),
             name: nameInput.value,
             type: typeInput.value,
             description: descriptionInput.value,
@@ -98,6 +176,12 @@ form.addEventListener('submit', (event) => {
     saveCollections(collections);
     renderCollections();
     closeForm();
+}
+
+openFormButton.addEventListener('click', () => {
+    openForm(null);
 });
+cancelButton.addEventListener('click', closeForm);
+form.addEventListener('submit', handleSubmit);
 
 renderCollections();
