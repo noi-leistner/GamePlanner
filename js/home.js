@@ -1,13 +1,30 @@
 const testimonials = document.querySelectorAll('.testimonial');
-const prevBtn = document.querySelector('.carousel-btn.prev');
-const nextBtn = document.querySelector('.carousel-btn.next');
+const prevButton = document.querySelector('.carousel-btn.prev');
+const nextButton = document.querySelector('.carousel-btn.next');
+
 let current = 0;
 
 function showTestimonial(index) {
-    testimonials[current].classList.remove('active');
-    current = (index + testimonials.length) % testimonials.length;
-    testimonials[current].classList.add('active');
+    let newIndex = index;
+
+    if (newIndex < 0) {
+        newIndex = testimonials.length - 1;
+    } else if (newIndex >= testimonials.length) {
+        newIndex = 0;
+    }
+
+    testimonials[current].classList.toggle('active', false);
+    current = newIndex;
+    testimonials[current].classList.toggle('active', true);
 }
 
-prevBtn.addEventListener('click', () => showTestimonial(current - 1));
-nextBtn.addEventListener('click', () => showTestimonial(current + 1));
+function showPrevious() {
+    showTestimonial(current - 1);
+}
+
+function showNext() {
+    showTestimonial(current + 1);
+}
+
+prevButton.addEventListener('click', showPrevious);
+nextButton.addEventListener('click', showNext);

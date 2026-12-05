@@ -52,7 +52,7 @@
 
 .session-list li {
     padding: var(--space-2) 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    border-top: 1px solid var(--light-color);
 }
 
 .session-list p {
@@ -60,13 +60,13 @@
 }
 
 .session-notes {
-    font-size: .9rem;
+    font-size: var(--font-size-small);
     font-style: italic;
 }
 
 .session-list .button {
     padding: .2rem .6rem;
-    font-size: .85rem;
+    font-size: var(--font-size-small);
     margin-right: var(--space-2);
 }
 

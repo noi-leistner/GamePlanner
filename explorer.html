@@ -45,10 +45,15 @@
             </form>
 
             <section id="game-grid" class="auto-grid"></section>
-            <button id="load-more" class="button" hidden>Load more</button>
 
-            <dialog class="dialog">
-                <form class="dialog-form">
+            <div class="load-more-row">
+                <button id="load-more" class="button button-secondary is-hidden">Load more</button>
+            </div>
+
+            <p class="attribution">Game data from <a href="https://rawg.io">RAWG</a></p>
+
+            <section id="add-panel" class="add-panel is-hidden">
+                <form id="add-form" class="dialog-form">
                     <h2>Add to collection</h2>
                     <p id="add-game-name"></p>
 
@@ -62,7 +67,7 @@
                         <button type="submit" class="button">Add</button>
                     </div>
                 </form>
-            </dialog>
+            </section>
         </main>
 
         <footer>

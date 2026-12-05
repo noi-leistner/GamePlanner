@@ -20,7 +20,7 @@ const hoursInput = document.querySelector('#session-hours');
 const notesInput = document.querySelector('#session-notes');
 const cancelButton = document.querySelector('#cancel-session');
 
-let currentGame = null;      //game the dialog is for
+let currentGame = null;
 let editingSessionId = null;
 
 function save() {
@@ -99,7 +99,6 @@ function createSessionItem(game, session) {
 }
 
 function createGameCard(game) {
-    // Games added before sessions existed may not have the list yet.
     if (!game.sessions) {
         game.sessions = [];
     }
@@ -215,7 +214,7 @@ function removeGame(gameId) {
 }
 
 function handleSessionSubmit(event) {
-    // Stop the form from reloading the page.
+    //stop form from reloading the page.
     event.preventDefault();
 
     const date = dateInput.value;

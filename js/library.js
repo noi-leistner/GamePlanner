@@ -11,7 +11,7 @@ const descriptionInput = document.querySelector('#collection-description');
 const cancelButton = document.querySelector('#cancel-form');
 
 let collections = getCollections();
-let editingId = null; // null = creating, a number = editing that collection
+let editingId = null; //id of colelction being edited, otherwise null
 
 function nextCollectionId() {
     let biggest = 0;
@@ -49,9 +49,9 @@ function createCollectionCard(collection) {
     const item = document.createElement('li');
     item.className = 'collection-card';
 
-    // Link to the collection page. Before the browser follows it,
-    // the id is saved so collection.html knows which collection to show.
     const title = document.createElement('h2');
+
+    //make link to collection page
     const link = document.createElement('a');
     link.href = 'collection.html';
     link.textContent = collection.name;
@@ -155,7 +155,7 @@ function closeForm() {
 }
 
 function handleSubmit(event) {
-    // Stop the form from reloading the page.
+    //stop form from reloading the page.
     event.preventDefault();
 
     if (editingId === null) {

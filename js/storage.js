@@ -1,14 +1,24 @@
 function getCollections() {
-    const data = localStorage.getItem('collections');
-    const collections = data ? JSON.parse(data) : [];
-
-    collections.forEach(collection => {
-        if (!collection.games) {
-            collection.games = [];
+    try {
+        const raw = localStorage.getItem('collections');
+        if (raw === null) {
+            return [];
         }
-    });
 
-    return collections;
+        const collections = JSON.parse(raw);
+        if (!Array.isArray(collections)) {
+            return [];
+        }
+
+        for (const collection of collections) {
+            if (!collection.games) {
+                collection.games = [];
+            }
+        }
+        return collections;
+    } catch (error) {
+        return [];
+    }
 }
 
 function saveCollections(collections) {
